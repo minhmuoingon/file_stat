@@ -1,0 +1,70 @@
+1. Trường thường dùng trong struct stat
+Trường	Kiểu dữ liệu	Ý nghĩa
+st_mode	mode_t	Chứa thông tin loại file và quyền truy cập
+st_size	off_t	Kích thước file (bytes)
+st_mtime	time_t	Thời điểm sửa đổi nội dung lần cuối
+st_atime	time_t	Thời điểm truy cập lần cuối
+st_ctime	time_t	Thời điểm thay đổi metadata lần cuối
+st_ino	ino_t	Số inode
+st_nlink	nlink_t	Số lượng hard link
+st_uid	uid_t	User ID của chủ sở hữu
+st_gid	gid_t	Group ID của chủ sở hữu
+
+
+Trường	Kiểu typedef thường gặp	Ép kiểu an toàn	Format an toàn
+st_mode	mode_t (unsigned int)	(unsigned int)	%u
+st_size	off_t (signed 64-bit)	(int64_t)	%"PRId64"
+st_ino	ino_t (unsigned long/64-bit)	(uint64_t)	%"PRIu64"
+st_nlink	nlink_t (unsigned long)	(uint64_t)	%"PRIu64"
+st_uid	uid_t (unsigned int)	(unsigned int)	%u
+st_gid	gid_t (unsigned int)	(unsigned int)	%u
+st_atime/...	time_t (signed 64-bit)	(int64_t)	%"PRId64"
+
+
+
+
+
+2. Macro kiểm tra loại file (dùng với st_mode)
+Macro	Ý nghĩa	Ví dụ
+S_ISREG(m)	File thường	if (S_ISREG(st.st_mode)) printf("Regular file\n");
+S_ISDIR(m)	Thư mục	
+S_ISLNK(m)	Symbolic link	
+S_ISCHR(m)	Thiết bị ký tự	
+S_ISBLK(m)	Thiết bị khối	
+S_ISFIFO(m)	FIFO/Pipe	
+S_ISSOCK(m)	Socket	
+
+3. Macro quyền truy cập (dùng với st_mode)
+Macro	Ý nghĩa
+S_IRUSR	Quyền đọc của owner
+S_IWUSR	Quyền ghi của owner
+S_IXUSR	Quyền thực thi của owner
+S_IRGRP	Quyền đọc của group
+S_IWGRP	Quyền ghi của group
+S_IXGRP	Quyền thực thi của group
+S_IROTH	Quyền đọc của others
+S_IWOTH	Quyền ghi của others
+S_IXOTH	Quyền thực thi của others
+
+4. Hàm thường dùng
+Hàm	Mô tả
+stat(path, &st)	Lấy thông tin file/thư mục, theo link nếu là symlink
+lstat(path, &st)	Lấy thông tin file/thư mục, không theo link
+fstat(fd, &st)	Lấy thông tin từ file descriptor
+
+5. Ví dụ mini
+c
+Sao chép
+Chỉnh sửa
+#include <sys/stat.h>
+#include <stdio.h>
+#include <time.h>
+
+int main() {
+    struct stat st;
+    if (lstat("test.txt", &st) == 0) {
+        printf("Size: %ld bytes\n", st.st_size);
+        if (S_ISREG(st.st_mode)) printf("Regular file\n");
+        printf("Last modified: %s", ctime(&st.st_mtime));
+    }
+}
